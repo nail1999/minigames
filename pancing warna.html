@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1"
+  />
+
+  <title>Pancing Ikan Warna Warni</title>
+
+  <style>
+    :root {
+      --header-height: 76px;
+      --sky-height: 155px;
+
+      --blue: #2587e8;
+      --blue-dark: #1263b3;
+      --blue-light: #8ed5ff;
+
+      --red: #f05252;
+      --red-dark: #b52635;
+      --red-light: #ffaaa5;
+
+      --green: #35b86b;
+      --green-dark: #147544;
+      --green-light: #9aefb6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      color: #17365d;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #8ddcff;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .game-shell {
+      display: flex;
+      width: 100%;
+      max-width: 1200px;
+      height: 100dvh;
+      min-height: 580px;
+      margin: 0 auto;
+      flex-direction: column;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 0 50px rgba(4, 57, 110, 0.28);
+    }
+
+    /* Header */
+
+    .game-header {
+      position: relative;
+      z-index: 200;
+      display: flex;
+      min-height: var(--header-height);
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 20px;
+      color: #ffffff;
+      background:
+        linear-gradient(
+          90deg,
+          #087fae,
+          #2196e0,
+          #2364c4
+        );
+      box-shadow: 0 3px 14px rgba(0, 48, 95, 0.25);
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: clamp(23px, 4vw, 36px);
+      line-height: 1;
+    }
+
+    .title-group p {
+      margin: 6px 0 0;
+      color: #e5faff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .header-buttons {
+      display: flex;
+      flex-shrink: 0;
+      gap: 8px;
+    }
+
+    .control-button,
+    .play-again-button {
+      border: 0;
+      border-radius: 999px;
+      font-weight: 800;
+      cursor: pointer;
+      transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
+    }
+
+    .control-button {
+      min-height: 42px;
+      padding: 9px 14px;
+      color: #165a9f;
+      background: #ffffff;
+      box-shadow: 0 5px 14px rgba(0, 45, 100, 0.22);
+    }
+
+    .control-button:hover,
+    .play-again-button:hover {
+      transform: translateY(-2px);
+    }
+
+    .control-button:active,
+    .play-again-button:active {
+      transform: translateY(1px);
+    }
+
+    /* Main game area */
+
+    .game-world {
+      position: relative;
+      min-height: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    /* Sky */
+
+    .sky {
+      position: absolute;
+      z-index: 1;
+      inset: 0 0 auto 0;
+      height: var(--sky-height);
+      overflow: hidden;
+      background:
+        linear-gradient(
+          to bottom,
+          #68c9ff 0%,
+          #a7e4ff 60%,
+          #dff7ff 100%
+        );
+    }
+
+    .sun {
+      position: absolute;
+      top: 18px;
+      right: 8%;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: #ffe672;
+      box-shadow:
+        0 0 0 12px rgba(255, 232, 112, 0.22),
+        0 0 38px rgba(255, 224, 82, 0.75);
+    }
+
+    .cloud {
+      position: absolute;
+      width: 120px;
+      height: 30px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.93);
+      filter: drop-shadow(0 5px 5px rgba(67, 150, 197, 0.14));
+    }
+
+    .cloud::before,
+    .cloud::after {
+      position: absolute;
+      border-radius: 50%;
+      background: inherit;
+      content: "";
+    }
+
+    .cloud::before {
+      top: -24px;
+      left: 22px;
+      width: 53px;
+      height: 53px;
+    }
+
+    .cloud::after {
+      top: -17px;
+      right: 15px;
+      width: 45px;
+      height: 45px;
+    }
+
+    .cloud-one {
+      top: 46px;
+      left: 7%;
+      animation: cloudFloatOne 18s ease-in-out infinite;
+    }
+
+    .cloud-two {
+      top: 64px;
+      right: 21%;
+      width: 95px;
+      height: 24px;
+      opacity: 0.85;
+      transform: scale(0.8);
+      animation: cloudFloatTwo 22s ease-in-out infinite;
+    }
+
+    .cloud-three {
+      top: 24px;
+      left: 52%;
+      width: 82px;
+      height: 22px;
+      opacity: 0.78;
+      transform: scale(0.65);
+      animation: cloudFloatThree 20s ease-in-out infinite;
+    }
+
+    /* Ocean */
+
+    .ocean {
+      position: absolute;
+      z-index: 2;
+      top: var(--sky-height);
+      right: 0;
+      bottom: 0;
+      left: 0;
+      overflow: hidden;
+      background:
+        linear-gradient(
+          to bottom,
+          #28c4e3 0%,
+          #159ec9 28%,
+          #1171ac 62%,
+          #064176 100%
+        );
+    }
+
+    .water-surface {
+      position: absolute;
+      z-index: 16;
+      top: -13px;
+      right: 0;
+      left: 0;
+      height: 35px;
+      opacity: 0.9;
+      background:
+        radial-gradient(
+          ellipse at center,
+          rgba(255, 255, 255, 0.95) 0 16%,
+          transparent 20%
+        );
+      background-size: 86px 28px;
+      animation: surfaceMove 5s linear infinite;
+    }
+
+    .underwater-rays {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      opacity: 0.18;
+      background:
+        repeating-linear-gradient(
+          74deg,
+          transparent 0 52px,
+          rgba(255, 255, 255, 0.75) 54px 59px,
+          transparent 61px 115px
+        );
+    }
+
+    /* Boat on water surface */
+
+    .boat-scene {
+      position: absolute;
+      z-index: 30;
+      top: calc(var(--sky-height) - 122px);
+      left: 50%;
+      width: 310px;
+      height: 152px;
+      pointer-events: none;
+      transform: translateX(-50%);
+      animation: boatFloat 3.2s ease-in-out infinite;
+    }
+
+    .fisherman-body {
+      position: absolute;
+      z-index: 3;
+      top: 48px;
+      left: 113px;
+      width: 82px;
+      height: 75px;
+      border-radius: 45% 45% 12px 12px;
+      background: #f04e4e;
+    }
+
+    .fisherman-head {
+      position: absolute;
+      z-index: 5;
+      top: 7px;
+      left: 126px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #ffd19a;
+      box-shadow: inset -7px -3px rgba(205, 131, 76, 0.13);
+    }
+
+    .fisherman-head::before,
+    .fisherman-head::after {
+      position: absolute;
+      top: 24px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #1c3144;
+      content: "";
+    }
+
+    .fisherman-head::before {
+      left: 15px;
+    }
+
+    .fisherman-head::after {
+      right: 15px;
+    }
+
+    .smile {
+      position: absolute;
+      top: 38px;
+      left: 20px;
+      width: 19px;
+      height: 9px;
+      border-bottom: 3px solid #d85d65;
+      border-radius: 0 0 50% 50%;
+    }
+
+    .hat {
+      position: absolute;
+      z-index: 6;
+      top: -2px;
+      left: 116px;
+      width: 80px;
+      height: 26px;
+      border-radius: 50%;
+      background: #f4c239;
+    }
+
+    .hat::after {
+      position: absolute;
+      top: -8px;
+      left: 22px;
+      width: 42px;
+      height: 24px;
+      border-radius: 50% 50% 12px 12px;
+      background: #efb82d;
+      content: "";
+    }
+
+    .boat {
+      position: absolute;
+      z-index: 8;
+      top: 108px;
+      left: 15px;
+      width: 280px;
+      height: 49px;
+      border-radius: 10px 10px 65% 65%;
+      background:
+        linear-gradient(
+          to bottom,
+          #c87a35,
+          #7c3d16
+        );
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        82% 100%,
+        18% 100%
+      );
+      box-shadow: 0 10px 17px rgba(0, 35, 75, 0.32);
+    }
+
+    .boat::before {
+      position: absolute;
+      top: 9px;
+      left: 18%;
+      width: 64%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 214, 122, 0.7);
+      content: "";
+    }
+
+    .fishing-rod {
+      position: absolute;
+      z-index: 4;
+      top: 57px;
+      right: 7px;
+      width: 145px;
+      height: 4px;
+      background: #3d352d;
+      transform: rotate(37deg);
+      transform-origin: left center;
+    }
+
+    .fishing-line {
+      position: absolute;
+      z-index: 3;
+      top: 104px;
+      right: 1px;
+      width: 2px;
+      height: 115px;
+      background: rgba(45, 65, 77, 0.72);
+    }
+
+    .fish-left {
+      position: absolute;
+      z-index: 45;
+      top: calc(var(--sky-height) + 30px);
+      left: 18px;
+      padding: 9px 15px;
+      border: 3px solid rgba(255, 255, 255, 0.75);
+      border-radius: 18px;
+      color: #174675;
+      font-size: 16px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 8px 20px rgba(0, 52, 100, 0.2);
+      backdrop-filter: blur(6px);
+    }
+
+    .fish-left strong {
+      color: #078db6;
+      font-size: 23px;
+    }
+
+    .fish-layer {
+      position: absolute;
+      z-index: 20;
+      top: calc(var(--sky-height) + 38px);
+      right: 0;
+      bottom: 135px;
+      left: 0;
+    }
+
+    /* Fish */
+
+    .fish {
+      --fish-main: #2587e8;
+      --fish-dark: #1263b3;
+      --fish-light: #8ed5ff;
+
+      position: absolute;
+      width: 100px;
+      height: 64px;
+      padding: 0;
+      border: 0;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      transform-origin: center;
+      filter: drop-shadow(0 7px 5px rgba(0, 43, 83, 0.28));
+      animation: fishSwim 2.7s ease-in-out infinite;
+    }
+
+    .fish:active {
+      cursor: grabbing;
+    }
+
+    .fish.dragging {
+      z-index: 1000;
+      animation: none;
+      filter: drop-shadow(0 14px 12px rgba(0, 35, 75, 0.4));
+    }
+
+    .fish.returning {
+      transition:
+        left 0.45s ease,
+        top 0.45s ease,
+        transform 0.45s ease;
+    }
+
+    .fish.removed {
+      pointer-events: none;
+      animation: fishCaught 0.35s ease forwards;
+    }
+
+    .fish svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .fish.flipped svg {
+      transform: scaleX(-1);
+    }
+
+    .fish.blue {
+      --fish-main: var(--blue);
+      --fish-dark: var(--blue-dark);
+      --fish-light: var(--blue-light);
+    }
+
+    .fish.red {
+      --fish-main: var(--red);
+      --fish-dark: var(--red-dark);
+      --fish-light: var(--red-light);
+    }
+
+    .fish.green {
+      --fish-main: var(--green);
+      --fish-dark: var(--green-dark);
+      --fish-light: var(--green-light);
+    }
+
+    /* Ocean floor */
+
+    .sand {
+      position: absolute;
+      z-index: 4;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 82px;
+      background:
+        linear-gradient(
+          to top,
+          #e9bc51,
+          rgba(255, 222, 121, 0.82),
+          transparent
+        );
+    }
+
+    .plant {
+      position: absolute;
+      z-index: 6;
+      bottom: 35px;
+      width: 16px;
+      border-radius: 999px;
+      background: rgba(18, 132, 83, 0.87);
+      transform-origin: bottom center;
+      animation: seaPlant 3s ease-in-out infinite;
+    }
+
+    .plant-one {
+      left: 7%;
+      height: 104px;
+      transform: rotate(-12deg);
+    }
+
+    .plant-two {
+      left: 10%;
+      height: 75px;
+      animation-delay: -1s;
+    }
+
+    .plant-three {
+      right: 8%;
+      height: 112px;
+      transform: rotate(13deg);
+      animation-delay: -0.5s;
+    }
+
+    .plant-four {
+      right: 12%;
+      height: 78px;
+      transform: rotate(-9deg);
+      animation-delay: -1.5s;
+    }
+
+    /* Buckets */
+
+    .bucket-area {
+      position: absolute;
+      z-index: 55;
+      right: 0;
+      bottom: 8px;
+      left: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(16px, 8vw, 90px);
+      padding: 0 10px;
+    }
+
+    .bucket-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .bucket-drop-zone {
+      position: relative;
+      width: 108px;
+      height: 112px;
+      border-radius: 25px;
+      transition:
+        transform 0.2s ease,
+        filter 0.2s ease;
+    }
+
+    .bucket-drop-zone.active-target {
+      transform: scale(1.12);
+      filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.95));
+    }
+
+    .bucket-handle {
+      position: absolute;
+      top: 3px;
+      left: 50%;
+      width: 88px;
+      height: 76px;
+      border: 8px solid var(--bucket-dark);
+      border-radius: 50%;
+      transform: translateX(-50%);
+    }
+
+    .bucket-body {
+      position: absolute;
+      right: 7px;
+      bottom: 0;
+      left: 7px;
+      height: 82px;
+      color: #ffffff;
+      background:
+        linear-gradient(
+          90deg,
+          var(--bucket-dark),
+          var(--bucket-main) 29%,
+          var(--bucket-light) 50%,
+          var(--bucket-main) 72%,
+          var(--bucket-dark)
+        );
+      clip-path: polygon(
+        4% 0,
+        96% 0,
+        82% 100%,
+        18% 100%
+      );
+      filter: drop-shadow(0 9px 7px rgba(0, 39, 76, 0.28));
+    }
+
+    .bucket-body::before {
+      position: absolute;
+      top: 0;
+      left: 7%;
+      width: 86%;
+      height: 15px;
+      border-radius: 999px;
+      background: var(--bucket-dark);
+      content: "";
+    }
+
+    .bucket-count {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding-top: 15px;
+      font-size: 27px;
+      font-weight: 900;
+      text-shadow: 0 2px 4px rgba(0, 32, 72, 0.4);
+    }
+
+    .bucket-label {
+      min-width: 80px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      color: var(--bucket-dark);
+      font-size: 13px;
+      font-weight: 900;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 4px 10px rgba(0, 45, 80, 0.2);
+    }
+
+    .blue-bucket {
+      --bucket-main: var(--blue);
+      --bucket-dark: var(--blue-dark);
+      --bucket-light: var(--blue-light);
+    }
+
+    .red-bucket {
+      --bucket-main: var(--red);
+      --bucket-dark: var(--red-dark);
+      --bucket-light: var(--red-light);
+    }
+
+    .green-bucket {
+      --bucket-main: var(--green);
+      --bucket-dark: var(--green-dark);
+      --bucket-light: var(--green-light);
+    }
+
+    .bucket-bounce {
+      animation: bucketBounce 0.45s ease;
+    }
+
+    /* Feedback */
+
+    .message {
+      position: absolute;
+      z-index: 1500;
+      top: 47%;
+      left: 50%;
+      min-width: 250px;
+      max-width: calc(100% - 32px);
+      padding: 17px 26px;
+      border: 5px solid #ffffff;
+      border-radius: 25px;
+      color: #ffffff;
+      font-size: clamp(28px, 5vw, 50px);
+      font-weight: 900;
+      text-align: center;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.6);
+      box-shadow: 0 18px 35px rgba(0, 37, 78, 0.35);
+    }
+
+    .message.good,
+    .message.try {
+      animation: messagePopup 1.05s ease forwards;
+    }
+
+    .message.good {
+      background: #21b768;
+    }
+
+    .message.try {
+      background: #f28a2d;
+    }
+
+    /* Bubbles */
+
+    .bubble {
+      position: absolute;
+      z-index: 6;
+      bottom: -25px;
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      pointer-events: none;
+      animation: bubbleRise linear infinite;
+    }
+
+    /* Finish screen */
+
+    .finish-screen {
+      position: absolute;
+      z-index: 3000;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 22px;
+      background: rgba(3, 29, 71, 0.68);
+      backdrop-filter: blur(7px);
+    }
+
+    .finish-screen.visible {
+      display: grid;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .finish-card {
+      width: min(450px, 100%);
+      padding: 28px;
+      border: 5px solid #ffffff;
+      border-radius: 32px;
+      text-align: center;
+      background:
+        linear-gradient(
+          to bottom,
+          #fff2a6,
+          #ffffff
+        );
+      box-shadow: 0 25px 60px rgba(0, 25, 65, 0.45);
+      animation: finishCardIn 0.55s cubic-bezier(0.2, 1.4, 0.5, 1);
+    }
+
+    .trophy {
+      font-size: 75px;
+      animation: trophyDance 1.2s ease-in-out infinite;
+    }
+
+    .finish-card h2 {
+      margin: 8px 0;
+      color: #165a9f;
+      font-size: clamp(36px, 7vw, 55px);
+    }
+
+    .finish-card p {
+      margin: 0;
+      color: #52677b;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .finish-fish {
+      margin: 18px 0;
+      font-size: 38px;
+      letter-spacing: 8px;
+    }
+
+    .play-again-button {
+      width: 100%;
+      padding: 14px 20px;
+      color: #ffffff;
+      font-size: 18px;
+      background: #2478d4;
+      box-shadow: 0 8px 18px rgba(21, 87, 158, 0.25);
+    }
+
+    /* Animations */
+
+    @keyframes surfaceMove {
+      from {
+        background-position: 0 0;
+      }
+
+      to {
+        background-position: 172px 0;
+      }
+    }
+
+    @keyframes cloudFloatOne {
+      0%,
+      100% {
+        transform: translateX(-15px);
+      }
+
+      50% {
+        transform: translateX(48px);
+      }
+    }
+
+    @keyframes cloudFloatTwo {
+      0%,
+      100% {
+        transform: translateX(25px) scale(0.8);
+      }
+
+      50% {
+        transform: translateX(-40px) scale(0.8);
+      }
+    }
+
+    @keyframes cloudFloatThree {
+      0%,
+      100% {
+        transform: translateX(-30px) scale(0.65);
+      }
+
+      50% {
+        transform: translateX(35px) scale(0.65);
+      }
+    }
+
+    @keyframes boatFloat {
+      0%,
+      100% {
+        transform:
+          translateX(-50%)
+          translateY(0)
+          rotate(-1.1deg);
+      }
+
+      50% {
+        transform:
+          translateX(-50%)
+          translateY(4px)
+          rotate(1.1deg);
+      }
+    }
+
+    @keyframes fishSwim {
+      0%,
+      100% {
+        translate: 0 0;
+      }
+
+      50% {
+        translate: 5px -7px;
+      }
+    }
+
+    @keyframes fishCaught {
+      to {
+        opacity: 0;
+        transform: scale(0.1) rotate(25deg);
+      }
+    }
+
+    @keyframes bucketBounce {
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      45% {
+        transform: scale(1.16) rotate(-3deg);
+      }
+
+      70% {
+        transform: scale(0.96) rotate(2deg);
+      }
+    }
+
+    @keyframes messagePopup {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -25%) scale(0.5);
+      }
+
+      18%,
+      72% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -80%) scale(0.8);
+      }
+    }
+
+    @keyframes bubbleRise {
+      0% {
+        opacity: 0;
+        transform: translateY(0) scale(0.75);
+      }
+
+      15% {
+        opacity: 0.8;
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(-700px) scale(1.2);
+      }
+    }
+
+    @keyframes seaPlant {
+      0%,
+      100% {
+        rotate: -4deg;
+      }
+
+      50% {
+        rotate: 6deg;
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes finishCardIn {
+      from {
+        opacity: 0;
+        transform: scale(0.45) rotate(-8deg);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) rotate(0);
+      }
+    }
+
+    @keyframes trophyDance {
+      0%,
+      100% {
+        transform: translateY(0) rotate(-7deg);
+      }
+
+      50% {
+        transform: translateY(-10px) rotate(7deg);
+      }
+    }
+
+    /* Mobile */
+
+    @media (max-width: 700px) {
+      :root {
+        --header-height: 70px;
+        --sky-height: 125px;
+      }
+
+      .game-header {
+        padding: 10px 11px;
+      }
+
+      .title-group h1 {
+        font-size: 22px;
+      }
+
+      .title-group p {
+        max-width: 210px;
+        font-size: 11px;
+      }
+
+      .control-button {
+        padding: 8px 10px;
+      }
+
+      .restart-text {
+        display: none;
+      }
+
+      .sun {
+        top: 15px;
+        right: 6%;
+        width: 47px;
+        height: 47px;
+      }
+
+      .cloud {
+        transform: scale(0.75);
+      }
+
+      .cloud-one {
+        left: 0;
+      }
+
+      .cloud-two,
+      .cloud-three {
+        display: none;
+      }
+
+      .boat-scene {
+        top: calc(var(--sky-height) - 105px);
+        transform: translateX(-50%) scale(0.82);
+        transform-origin: bottom center;
+      }
+
+      .fish-layer {
+        top: calc(var(--sky-height) + 33px);
+        bottom: 118px;
+      }
+
+      .fish {
+        width: 78px;
+        height: 51px;
+      }
+
+      .fish-left {
+        top: calc(var(--sky-height) + 15px);
+        left: 7px;
+        padding: 6px 10px;
+        font-size: 13px;
+      }
+
+      .fish-left strong {
+        font-size: 18px;
+      }
+
+      .bucket-area {
+        gap: 3px;
+      }
+
+      .bucket-drop-zone {
+        width: 91px;
+        height: 99px;
+      }
+
+      .bucket-handle {
+        width: 72px;
+        height: 63px;
+        border-width: 7px;
+      }
+
+      .bucket-body {
+        height: 72px;
+      }
+
+      .bucket-label {
+        min-width: 62px;
+        padding: 4px 7px;
+        font-size: 10px;
+      }
+
+      .message {
+        min-width: 220px;
+        padding: 14px 17px;
+        font-size: 27px;
+        white-space: normal;
+      }
+    }
+
+    @media (max-height: 650px) {
+      :root {
+        --header-height: 64px;
+        --sky-height: 115px;
+      }
+
+      .game-header {
+        min-height: 64px;
+        padding-top: 7px;
+        padding-bottom: 7px;
+      }
+
+      .title-group h1 {
+        font-size: 23px;
+      }
+
+      .fish-layer {
+        top: calc(var(--sky-height) + 25px);
+        bottom: 105px;
+      }
+
+      .bucket-drop-zone {
+        height: 100px;
+      }
+
+      .bucket-body {
+        height: 73px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="game-shell">
+    <header class="game-header">
+      <div class="title-group">
+        <h1>Pancing Ikan Warna Warni</h1>
+        <p>Taruh ikan di ember dengan warna yang sesuai!</p>
+      </div>
+
+      <div class="header-buttons">
+        <button
+          id="soundButton"
+          class="control-button"
+          type="button"
+          aria-label="Turn sound off"
+          title="Toggle sound"
+        >
+          🔊
+        </button>
+
+        <button
+          id="restartButton"
+          class="control-button"
+          type="button"
+        >
+          ↻ <span class="restart-text">Restart</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="game-world" id="gameWorld">
+      <div class="sky" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="cloud cloud-one"></div>
+        <div class="cloud cloud-two"></div>
+        <div class="cloud cloud-three"></div>
+      </div>
+
+      <div class="ocean" id="ocean">
+        <div class="water-surface"></div>
+        <div class="underwater-rays"></div>
+
+        <div class="fish-layer" id="fishLayer"></div>
+
+        <div class="plant plant-one"></div>
+        <div class="plant plant-two"></div>
+        <div class="plant plant-three"></div>
+        <div class="plant plant-four"></div>
+        <div class="sand"></div>
+      </div>
+
+      <div class="boat-scene" aria-hidden="true">
+        <div class="hat"></div>
+
+        <div class="fisherman-head">
+          <div class="smile"></div>
+        </div>
+
+        <div class="fisherman-body"></div>
+        <div class="fishing-rod"></div>
+        <div class="fishing-line"></div>
+        <div class="boat"></div>
+      </div>
+
+      <div class="fish-left">
+        Sisa:
+        <strong id="fishLeft">20</strong>
+      </div>
+
+      <div class="bucket-area">
+        <div class="bucket-group blue-bucket">
+          <div
+            class="bucket-drop-zone"
+            data-bucket-color="blue"
+            aria-label="Blue fish bucket"
+          >
+            <div class="bucket-handle"></div>
+
+            <div class="bucket-body">
+              <span class="bucket-count" id="blueCount">0</span>
+            </div>
+          </div>
+
+          <div class="bucket-label">Biru</div>
+        </div>
+
+        <div class="bucket-group red-bucket">
+          <div
+            class="bucket-drop-zone"
+            data-bucket-color="red"
+            aria-label="Red fish bucket"
+          >
+            <div class="bucket-handle"></div>
+
+            <div class="bucket-body">
+              <span class="bucket-count" id="redCount">0</span>
+            </div>
+          </div>
+
+          <div class="bucket-label">Merah</div>
+        </div>
+
+        <div class="bucket-group green-bucket">
+          <div
+            class="bucket-drop-zone"
+            data-bucket-color="green"
+            aria-label="Green fish bucket"
+          >
+            <div class="bucket-handle"></div>
+
+            <div class="bucket-body">
+              <span class="bucket-count" id="greenCount">0</span>
+            </div>
+          </div>
+
+          <div class="bucket-label">Hijau</div>
+        </div>
+      </div>
+
+      <div
+        id="feedbackMessage"
+        class="message"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      <div
+        id="finishScreen"
+        class="finish-screen"
+        aria-hidden="true"
+      >
+        <div class="finish-card">
+          <div class="trophy">🏆</div>
+
+          <h2>Hebat! Kamu Pelaut Hebat!</h2>
+
+          <p>Semua ikan berada di ember yang benar.</p>
+
+          <div class="finish-fish">🐟 🐠 🐟</div>
+
+          <button
+            id="playAgainButton"
+            class="play-again-button"
+            type="button"
+          >
+            ↻ Main Lagi
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SUCCESS_MESSAGES = [
+      "Kamu berhasil!",
+      "Tepat sekali!",
+      "Hebat!",
+      "Keren!",
+      "Luar biasa!"
+    ];
+
+    const TRY_AGAIN_MESSAGE = "Coba lagi ya!";
+    const FINISH_AUDIO_FILE = "hebat-kamu-pelaut-hebat.mp3";
+
+    // Update filenames here if your audio files use different names/extensions.
+    const FEEDBACK_AUDIO_FILES = {
+      "Coba lagi ya!": "coba-lagi-ya.mp3",
+      "Hebat!": "hebat.mp3",
+      "Kamu berhasil!": "kamu-berhasil.mp3",
+      "Keren!": "keren.mp3",
+      "Luar biasa!": "luar-biasa.mp3",
+      "Tepat sekali!": "tepat-sekali.mp3"
+    };
+
+    const feedbackAudioClips = Object.fromEntries(
+      Object.entries(FEEDBACK_AUDIO_FILES).map(([phrase, src]) => {
+        const audio = new Audio(src);
+        audio.preload = "auto";
+        audio.volume = 0.95;
+        return [phrase, audio];
+      })
+    );
+
+    const finishAudio = new Audio(FINISH_AUDIO_FILE);
+    finishAudio.preload = "auto";
+    finishAudio.volume = 0.95;
+
+    let activeFeedbackAudio = null;
+
+    function generateFishData() {
+      const fishCount = 20;
+
+      const colors = [
+        "blue","blue","blue","blue","blue","blue","blue",
+        "red","red","red","red","red","red","red",
+        "green","green","green","green","green","green"
+      ];
+
+      colors.sort(() => Math.random() - 0.5);
+
+      const cols = 5;
+      const rows = 4;
+
+      const fish = [];
+
+      for (let i = 0; i < fishCount; i++) {
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+
+        const cellWidth = 100 / cols;
+        const cellHeight = 100 / rows;
+
+        fish.push({
+          id: i + 1,
+          color: colors[i],
+          left:
+            col * cellWidth +
+            5 +
+            Math.random() * (cellWidth - 10),
+          top:
+            row * cellHeight +
+            5 +
+            Math.random() * (cellHeight - 10),
+          scale: 0.8 + Math.random() * 0.4,
+          flipped: Math.random() < 0.5
+        });
+      }
+
+      return fish;
+    }
+
+    const gameWorld = document.getElementById("gameWorld");
+    const ocean = document.getElementById("ocean");
+    const fishLayer = document.getElementById("fishLayer");
+    const fishLeftDisplay = document.getElementById("fishLeft");
+    const feedbackMessage =
+      document.getElementById("feedbackMessage");
+    const finishScreen =
+      document.getElementById("finishScreen");
+    const soundButton =
+      document.getElementById("soundButton");
+    const restartButton =
+      document.getElementById("restartButton");
+    const playAgainButton =
+      document.getElementById("playAgainButton");
+
+    const bucketZones = [
+      ...document.querySelectorAll(".bucket-drop-zone")
+    ];
+
+    const scores = {
+      blue: 0,
+      red: 0,
+      green: 0
+    };
+
+    let currentFishData = [];
+    let fishRemaining = 20;
+    let soundEnabled = true;
+    let activeFish = null;
+    let pointerOffsetX = 0;
+    let pointerOffsetY = 0;
+    let messageTimer = null;
+    let audioContext = null;
+    let bgMusicFadeInterval = null;
+    let finishScreenTimer = null;
+
+    const bgMusic = new Audio("pelaut-hebat1-music.mp3");
+    bgMusic.loop = true;
+    bgMusic.volume = 0.12;
+
+    let musicStarted = false;
+
+    function startBackgroundMusic() {
+      if (musicStarted || !soundEnabled) {
+        return;
+      }
+
+      bgMusic.play().then(() => {
+        musicStarted = true;
+      }).catch(() => {});
+    }
+
+    function stopFeedbackAudio() {
+      if (activeFeedbackAudio) {
+        activeFeedbackAudio.pause();
+        activeFeedbackAudio.currentTime = 0;
+        activeFeedbackAudio = null;
+      }
+
+      finishAudio.pause();
+      finishAudio.currentTime = 0;
+    }
+
+    function playFeedbackSound(phrase, isSuccess) {
+      if (!soundEnabled) {
+        return;
+      }
+
+      stopFeedbackAudio();
+
+      const clip = feedbackAudioClips[phrase];
+
+      if (!clip) {
+        playTone(isSuccess);
+        return;
+      }
+
+      clip.currentTime = 0;
+      clip.volume = 0.95;
+      activeFeedbackAudio = clip;
+
+      clip.play().catch(() => {
+        if (activeFeedbackAudio === clip) {
+          activeFeedbackAudio = null;
+        }
+        playTone(isSuccess);
+      });
+    }
+
+    function playFinishSound() {
+      if (!soundEnabled) {
+        return;
+      }
+
+      stopFeedbackAudio();
+      finishAudio.currentTime = 0;
+      finishAudio.volume = 0.95;
+      activeFeedbackAudio = finishAudio;
+
+      finishAudio.play().catch(() => {
+        if (activeFeedbackAudio === finishAudio) {
+          activeFeedbackAudio = null;
+        }
+      });
+    }
+
+    function fishSVG() {
+      return `
+        <svg viewBox="0 0 104 66" aria-hidden="true">
+          <path
+            d="M26 33 4 13c-2 17-2 24 0 40l22-20Z"
+            fill="var(--fish-dark)"
+          ></path>
+
+          <ellipse
+            cx="58"
+            cy="33"
+            rx="35"
+            ry="23"
+            fill="var(--fish-main)"
+          ></ellipse>
+
+          <path
+            d="M48 12c8-12 19-9 22 1"
+            fill="var(--fish-light)"
+          ></path>
+
+          <path
+            d="M48 54c8 12 19 9 22-1"
+            fill="var(--fish-dark)"
+          ></path>
+
+          <path
+            d="M48 20c-14 8-14 18 0 26"
+            fill="var(--fish-light)"
+            opacity="0.34"
+          ></path>
+
+          <circle
+            cx="78"
+            cy="27"
+            r="5.2"
+            fill="#ffffff"
+          ></circle>
+
+          <circle
+            cx="79.5"
+            cy="27.5"
+            r="2.6"
+            fill="#17365d"
+          ></circle>
+
+          <path
+            d="M84 39q7 5 12 0"
+            fill="none"
+            stroke="#17365d"
+            stroke-width="2.3"
+            stroke-linecap="round"
+          ></path>
+
+          <circle
+            cx="45"
+            cy="27"
+            r="2"
+            fill="var(--fish-light)"
+            opacity="0.8"
+          ></circle>
+
+          <circle
+            cx="54"
+            cy="37"
+            r="2.5"
+            fill="var(--fish-light)"
+            opacity="0.8"
+          ></circle>
+        </svg>
+      `;
+    }
+
+    function createFish(fishData) {
+      const fish = document.createElement("div");
+
+      fish.className =
+        `fish ${fishData.color}` +
+        (fishData.flipped ? " flipped" : "");
+
+      fish.dataset.id = String(fishData.id);
+      fish.dataset.color = fishData.color;
+      fish.dataset.startLeft = `${fishData.left}%`;
+      fish.dataset.startTop = `${fishData.top}%`;
+      fish.dataset.scale = String(fishData.scale);
+
+      fish.style.left = `${fishData.left}%`;
+      fish.style.top = `${fishData.top}%`;
+      fish.style.transform = `scale(${fishData.scale})`;
+      fish.style.animationDelay =
+        `${-(fishData.id * 0.22)}s`;
+
+      fish.setAttribute(
+        "aria-label",
+        `${fishData.color} fish. Drag it to the ` +
+        `${fishData.color} bucket.`
+      );
+
+      fish.innerHTML = fishSVG();
+
+      fish.addEventListener(
+        "pointerdown",
+        beginDragging
+      );
+
+      fishLayer.appendChild(fish);
+    }
+
+    function createAllFish() {
+      fishLayer.innerHTML = "";
+
+      currentFishData = generateFishData();
+      fishRemaining = currentFishData.length;
+
+      currentFishData.forEach(createFish);
+    }
+
+    function createBubbles() {
+      ocean
+        .querySelectorAll(".bubble")
+        .forEach((bubble) => bubble.remove());
+
+      for (let index = 0; index < 22; index += 1) {
+        const bubble = document.createElement("span");
+        const size = 6 + Math.random() * 15;
+
+        bubble.className = "bubble";
+        bubble.style.left = `${Math.random() * 98}%`;
+        bubble.style.width = `${size}px`;
+        bubble.style.height = `${size}px`;
+        bubble.style.animationDuration =
+          `${4.2 + Math.random() * 4}s`;
+        bubble.style.animationDelay =
+          `${Math.random() * -7}s`;
+
+        ocean.appendChild(bubble);
+      }
+    }
+
+    function beginDragging(event) {
+      startBackgroundMusic();
+
+      if (
+        event.button !== undefined &&
+        event.button !== 0
+      ) {
+        return;
+      }
+
+      activeFish = event.currentTarget;
+      activeFish.setPointerCapture(event.pointerId);
+
+      const fishRect =
+        activeFish.getBoundingClientRect();
+
+      pointerOffsetX = event.clientX - fishRect.left;
+      pointerOffsetY = event.clientY - fishRect.top;
+
+      activeFish.classList.remove("returning");
+      activeFish.classList.add("dragging");
+
+      const layerRect =
+        fishLayer.getBoundingClientRect();
+
+      activeFish.style.left =
+        `${fishRect.left - layerRect.left}px`;
+      activeFish.style.top =
+        `${fishRect.top - layerRect.top}px`;
+
+      activeFish.style.transform =
+        `scale(${Number(activeFish.dataset.scale) * 1.14})`;
+
+      activeFish.addEventListener(
+        "pointermove",
+        moveFish
+      );
+
+      activeFish.addEventListener(
+        "pointerup",
+        finishDragging
+      );
+
+      activeFish.addEventListener(
+        "pointercancel",
+        cancelDragging
+      );
+
+      event.preventDefault();
+    }
+
+    function moveFish(event) {
+      if (!activeFish) {
+        return;
+      }
+
+      const layerRect =
+        fishLayer.getBoundingClientRect();
+
+      const newLeft =
+        event.clientX -
+        layerRect.left -
+        pointerOffsetX;
+
+      const newTop =
+        event.clientY -
+        layerRect.top -
+        pointerOffsetY;
+
+      const minimumLeft = -25;
+      const maximumLeft =
+        layerRect.width -
+        activeFish.offsetWidth +
+        25;
+
+      const minimumTop = -55;
+      const maximumTop =
+        layerRect.height -
+        activeFish.offsetHeight +
+        100;
+
+      activeFish.style.left =
+        `${Math.max(
+          minimumLeft,
+          Math.min(maximumLeft, newLeft)
+        )}px`;
+
+      activeFish.style.top =
+        `${Math.max(
+          minimumTop,
+          Math.min(maximumTop, newTop)
+        )}px`;
+
+      highlightBucket(
+        event.clientX,
+        event.clientY
+      );
+    }
+
+    function finishDragging(event) {
+      if (!activeFish) {
+        return;
+      }
+
+      const droppedFish = activeFish;
+
+      const targetBucket =
+        findBucketAtPoint(
+          event.clientX,
+          event.clientY
+        );
+
+      removePointerEvents(
+        droppedFish,
+        event.pointerId
+      );
+
+      clearBucketHighlights();
+
+      droppedFish.classList.remove("dragging");
+      droppedFish.style.transform =
+        `scale(${droppedFish.dataset.scale})`;
+
+      if (!targetBucket) {
+        returnFishToStart(droppedFish);
+        activeFish = null;
+        return;
+      }
+
+      const fishColor =
+        droppedFish.dataset.color;
+
+      const bucketColor =
+        targetBucket.dataset.bucketColor;
+
+      if (fishColor === bucketColor) {
+        handleCorrectMatch(
+          droppedFish,
+          targetBucket,
+          fishColor
+        );
+      } else {
+        handleIncorrectMatch(droppedFish);
+      }
+
+      activeFish = null;
+    }
+
+    function cancelDragging(event) {
+      if (!activeFish) {
+        return;
+      }
+
+      const cancelledFish = activeFish;
+
+      removePointerEvents(
+        cancelledFish,
+        event.pointerId
+      );
+
+      clearBucketHighlights();
+
+      cancelledFish.classList.remove("dragging");
+
+      cancelledFish.style.transform =
+        `scale(${cancelledFish.dataset.scale})`;
+
+      returnFishToStart(cancelledFish);
+      activeFish = null;
+    }
+
+    function removePointerEvents(fish, pointerId) {
+      try {
+        fish.releasePointerCapture(pointerId);
+      } catch (error) {
+        /* Capture may already be released. */
+      }
+
+      fish.removeEventListener(
+        "pointermove",
+        moveFish
+      );
+
+      fish.removeEventListener(
+        "pointerup",
+        finishDragging
+      );
+
+      fish.removeEventListener(
+        "pointercancel",
+        cancelDragging
+      );
+    }
+
+    function findBucketAtPoint(clientX, clientY) {
+      return bucketZones.find((bucket) => {
+        const rect = bucket.getBoundingClientRect();
+        const padding = 23;
+
+        return (
+          clientX >= rect.left - padding &&
+          clientX <= rect.right + padding &&
+          clientY >= rect.top - padding &&
+          clientY <= rect.bottom + padding
+        );
+      });
+    }
+
+    function highlightBucket(clientX, clientY) {
+      clearBucketHighlights();
+
+      const bucket =
+        findBucketAtPoint(clientX, clientY);
+
+      if (bucket) {
+        bucket.classList.add("active-target");
+      }
+    }
+
+    function clearBucketHighlights() {
+      bucketZones.forEach((bucket) => {
+        bucket.classList.remove("active-target");
+      });
+    }
+
+    function returnFishToStart(fish) {
+      fish.classList.add("returning");
+
+      fish.style.left = fish.dataset.startLeft;
+      fish.style.top = fish.dataset.startTop;
+      fish.style.transform =
+        `scale(${fish.dataset.scale})`;
+
+      window.setTimeout(() => {
+        fish.classList.remove("returning");
+      }, 500);
+    }
+
+    function handleCorrectMatch(
+      fish,
+      bucket,
+      color
+    ) {
+      scores[color] += 1;
+      fishRemaining -= 1;
+
+      const phrase = getRandomSuccessMessage();
+
+      updateScoreDisplay();
+      showMessage("good", phrase);
+      playFeedbackSound(phrase, true);
+
+      bucket.classList.remove("bucket-bounce");
+
+      void bucket.offsetWidth;
+
+      bucket.classList.add("bucket-bounce");
+      fish.classList.add("removed");
+
+      window.setTimeout(() => {
+        fish.remove();
+
+        if (fishRemaining === 0) {
+          finishGame();
+        }
+      }, 340);
+    }
+
+    function handleIncorrectMatch(fish) {
+      showMessage("try", TRY_AGAIN_MESSAGE);
+      playFeedbackSound(TRY_AGAIN_MESSAGE, false);
+      returnFishToStart(fish);
+    }
+
+    function updateScoreDisplay() {
+      fishLeftDisplay.textContent =
+        String(fishRemaining);
+
+      document.getElementById(
+        "blueCount"
+      ).textContent = String(scores.blue);
+
+      document.getElementById(
+        "redCount"
+      ).textContent = String(scores.red);
+
+      document.getElementById(
+        "greenCount"
+      ).textContent = String(scores.green);
+    }
+
+    function getRandomSuccessMessage() {
+      const randomIndex = Math.floor(
+        Math.random() * SUCCESS_MESSAGES.length
+      );
+
+      return SUCCESS_MESSAGES[randomIndex];
+    }
+
+    function showMessage(type, phrase) {
+      window.clearTimeout(messageTimer);
+
+      feedbackMessage.className = "message";
+
+      void feedbackMessage.offsetWidth;
+
+      if (type === "good") {
+        feedbackMessage.textContent = `${phrase} ⭐`;
+        feedbackMessage.classList.add("good");
+      } else {
+        feedbackMessage.textContent = `${phrase} 🐟`;
+        feedbackMessage.classList.add("try");
+      }
+
+      messageTimer = window.setTimeout(() => {
+        feedbackMessage.className = "message";
+      }, 1100);
+    }
+
+    function getAudioContext() {
+      if (!audioContext) {
+        const AudioContextClass =
+          window.AudioContext ||
+          window.webkitAudioContext;
+
+        if (!AudioContextClass) {
+          return null;
+        }
+
+        audioContext =
+          new AudioContextClass();
+      }
+
+      if (audioContext.state === "suspended") {
+        audioContext.resume();
+      }
+
+      return audioContext;
+    }
+
+    function playTone(success) {
+      if (!soundEnabled) {
+        return;
+      }
+
+      try {
+        const context = getAudioContext();
+
+        if (!context) {
+          return;
+        }
+
+        const oscillator =
+          context.createOscillator();
+
+        const gain =
+          context.createGain();
+
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+
+        oscillator.type =
+          success ? "sine" : "triangle";
+
+        oscillator.frequency.setValueAtTime(
+          success ? 520 : 190,
+          context.currentTime
+        );
+
+        if (success) {
+          oscillator.frequency
+            .exponentialRampToValueAtTime(
+              840,
+              context.currentTime + 0.19
+            );
+        }
+
+        gain.gain.setValueAtTime(
+          0.17,
+          context.currentTime
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+          0.001,
+          context.currentTime + 0.3
+        );
+
+        oscillator.start();
+
+        oscillator.stop(
+          context.currentTime + 0.31
+        );
+      } catch (error) {
+        /* The game still works without sound. */
+      }
+    }
+
+    function playNote(frequency, startDelay) {
+      if (!soundEnabled) {
+        return;
+      }
+
+      try {
+        const context = getAudioContext();
+
+        if (!context) {
+          return;
+        }
+
+        const oscillator =
+          context.createOscillator();
+
+        const gain =
+          context.createGain();
+
+        const startTime =
+          context.currentTime + startDelay;
+
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+
+        oscillator.type = "sine";
+
+        oscillator.frequency.setValueAtTime(
+          frequency,
+          startTime
+        );
+
+        gain.gain.setValueAtTime(
+          0.12,
+          startTime
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+          0.001,
+          startTime + 0.27
+        );
+
+        oscillator.start(startTime);
+        oscillator.stop(startTime + 0.28);
+      } catch (error) {
+        /* Sound is optional. */
+      }
+    }
+
+    function playVictorySound() {
+      const notes = [523, 659, 784, 1047];
+
+      notes.forEach((frequency, index) => {
+        playNote(frequency, index * 0.12);
+      });
+    }
+
+    function finishGame() {
+      window.clearInterval(bgMusicFadeInterval);
+      window.clearTimeout(finishScreenTimer);
+
+      bgMusicFadeInterval = window.setInterval(() => {
+        if (bgMusic.volume > 0.02) {
+          bgMusic.volume = Math.max(0, bgMusic.volume - 0.01);
+        } else {
+          window.clearInterval(bgMusicFadeInterval);
+          bgMusic.pause();
+        }
+      }, 100);
+
+      finishScreenTimer = window.setTimeout(() => {
+        finishScreen.classList.add("visible");
+        finishScreen.setAttribute(
+          "aria-hidden",
+          "false"
+        );
+        playFinishSound();
+        playVictorySound();
+      }, 350);
+    }
+
+    function resetGame() {
+      window.clearInterval(bgMusicFadeInterval);
+      window.clearTimeout(finishScreenTimer);
+      window.clearTimeout(messageTimer);
+
+      stopFeedbackAudio();
+
+      activeFish = null;
+
+      scores.blue = 0;
+      scores.red = 0;
+      scores.green = 0;
+
+      feedbackMessage.className = "message";
+
+      finishScreen.classList.remove("visible");
+
+      finishScreen.setAttribute(
+        "aria-hidden",
+        "true"
+      );
+
+      bucketZones.forEach((bucket) => {
+        bucket.classList.remove(
+          "bucket-bounce",
+          "active-target"
+        );
+      });
+
+      createAllFish();
+      updateScoreDisplay();
+
+      bgMusic.currentTime = 0;
+
+      if (soundEnabled) {
+        bgMusic.volume = 0.12;
+        bgMusic.play().then(() => {
+          musicStarted = true;
+        }).catch(() => {});
+      }
+    }
+
+    soundButton.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+
+      if (soundEnabled) {
+        bgMusic.volume = 0.12;
+        if (musicStarted && !finishScreen.classList.contains("visible")) {
+          bgMusic.play().catch(() => {});
+        }
+      } else {
+        bgMusic.volume = 0;
+        bgMusic.pause();
+        stopFeedbackAudio();
+      }
+
+      soundButton.textContent =
+        soundEnabled ? "🔊" : "🔇";
+
+      soundButton.setAttribute(
+        "aria-label",
+        soundEnabled
+          ? "Turn sound off"
+          : "Turn sound on"
+      );
+    });
+
+    restartButton.addEventListener(
+      "click",
+      resetGame
+    );
+
+    playAgainButton.addEventListener(
+      "click",
+      resetGame
+    );
+
+    createAllFish();
+    createBubbles();
+    updateScoreDisplay();
+  </script>
+</body>
+</html>
